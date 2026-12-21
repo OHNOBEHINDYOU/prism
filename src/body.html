@@ -31,7 +31,7 @@
   </div>
   <div id="over">
     <p id="msg" role="status"></p>
-    <section class="tray slim" id="tray-source" hidden>
+    <section class="tray slim" id="tray-source" data-title="Source" hidden>
       <div class="grp">
         <span class="lbl">Play music from</span>
         <div class="keys">
@@ -70,17 +70,17 @@
         <p id="spMsg"></p>
       </div>
     </section>
-    <section class="tray" id="tray-style" hidden>
+    <section class="tray" id="tray-style" data-title="Screen style" hidden>
       <div class="keys grid" id="styles"></div>
     </section>
-    <section class="tray" id="tray-mode" hidden>
+    <section class="tray" id="tray-mode" data-title="Display mode" hidden>
       <div class="keys grid" id="modes"></div>
       <div class="keys">
         <button id="bCombine" type="button" aria-pressed="false">Combine up to three</button>
         <span id="optGrp" hidden><button id="bSmooth" type="button" aria-pressed="false">Smooth lines</button></span>
       </div>
     </section>
-    <section class="tray" id="tray-colour" hidden>
+    <section class="tray" id="tray-colour" data-title="Colour" hidden>
       <p class="help" id="palNone" hidden>This screen style has its own fixed colours.</p>
       <div class="grp" id="palGrp">
         <div class="keys grid" id="pals"></div>
@@ -102,7 +102,7 @@
         </div>
       </div>
     </section>
-    <section class="tray" id="tray-looks" hidden>
+    <section class="tray" id="tray-looks" data-title="Looks" hidden>
       <div class="grp">
         <span class="lbl">Your saved looks</span>
         <div class="keys" id="favs">
@@ -115,7 +115,7 @@
         <div class="keys" id="shows"></div>
       </div>
     </section>
-    <section class="tray slim" id="tray-set" hidden>
+    <section class="tray slim" id="tray-set" data-title="Settings" hidden>
       <div class="grp">
         <span class="lbl">Gain: how strongly the picture reacts</span>
         <div class="keys fad">
@@ -150,7 +150,7 @@
         </div>
       </div>
     </section>
-    <section class="tray slim" id="tray-help" hidden>
+    <section class="tray slim" id="tray-help" data-title="Help" hidden>
       <p class="help">Choose a sound source, then a screen style, a display mode and a colour. Your look is remembered for next time. Hover over any key to read what it does.</p>
       <dl class="help">
         <dt>Space</dt><dd>Play or pause</dd>

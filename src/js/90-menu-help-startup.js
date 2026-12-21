@@ -97,9 +97,12 @@ function setStyle(name,preset){
   setMode(Math.max(0,MODES.findIndex(m=>m[0]===(preset?st.mode:cur))));
   try{ localStorage.setItem('prism-style',name); }catch(e){}
 }
+/* a small drawing for each screen style */
+const SICON={retro:'M3 5h18v14H3zM6 12c1.5-5 3-5 4.5 0s3 5 4.5 0 3-5 3 0',modern:'M12 7a5 5 0 100 10 5 5 0 000-10M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19',
+  vinyl:ICON.Grooves,led:ICON.Dots,vector:ICON.Wireframe,console:'M3 6h18v12H3zM7 10l3 2-3 2M12 14h5',print:ICON.Poster,vfd:ICON.Analyser,meter:ICON.Meters};
 Object.keys(STYLES).forEach(k=>{
-  const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=STYLES[k].name;
-  b.style.setProperty('--sw','rgb('+STYLES[k].bg+')'); b.onclick=()=>setStyle(k,true); $('styles').appendChild(b);
+  const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(SICON[k]||ICON.x)+'"/></svg>'; b.appendChild(document.createTextNode(STYLES[k].name));
+  b.onclick=()=>setStyle(k,true); $('styles').appendChild(b);
 });
 setPal('Phosphor'); mark();
 let savedStyle='retro';

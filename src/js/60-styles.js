@@ -530,11 +530,27 @@ function mGrooves(){
   G.lineCap='butt'; G.globalCompositeOperation='source-over'; G.restore();
   drawRecordTop(d);
 }
+/* display modes that are drawn left to right. On the record they are bent into a ring instead: left to right runs round the
+   record (mirrored, so there is no seam), and bottom to top runs from the label out to the rim, like a cut groove. */
+const RING={Scope:1,Bars:1,Mirror:1,Blob:1,Ribbons:1,Terrain:1,Dots:1,Lobes:1,Spikes:1,Area:1};
 function discPost(t,fn){
-  const d=deck(), S=Math.ceil(d.Rr*2), B=buf('disc',S,S); renderTo(B,U,fn,t);
+  const d=deck(), nm=MODES[mode]?MODES[mode][0]:'';
   drawPlinth(d);
   G.save(); circ(G,d.cx,d.cy,d.Rr); G.clip();
-  G.drawImage(B.c,d.cx-d.Rr,d.cy-d.Rr);
+  if(RING[nm]){
+    const r0=d.Rr*0.35, r1=d.Rr*0.985, bh=Math.max(8,Math.ceil(r1-r0)), bw=Math.max(64,Math.min(1400,Math.ceil(Math.PI*d.Rr*0.8)));
+    const B=buf('ring',bw,bh); renderTo(B,U,fn,t);
+    G.fillStyle='#000'; FR.call(G,d.cx-d.Rr,d.cy-d.Rr,d.Rr*2,d.Rr*2);
+    const N=Math.max(120,Math.min(420,Math.round(d.Rr*1.3))), sw=Math.max(1,bw*2/N), wo=TAU*r1/N+1.2, spin=d.rot*0.12;
+    for(let i=0;i<N;i++){
+      const u=i/N, xu=u<0.5?u*2:(1-u)*2;
+      G.save(); G.translate(d.cx,d.cy); G.rotate(u*TAU+spin);
+      G.drawImage(B.c,xu*(bw-sw),0,sw,bh,-wo/2,-r1,wo,r1-r0); G.restore();
+    }
+  }else{
+    const S=Math.ceil(d.Rr*2), B=buf('disc',S,S); renderTo(B,U,fn,t);
+    G.drawImage(B.c,d.cx-d.Rr,d.cy-d.Rr);
+  }
   G.strokeStyle='rgba(0,0,0,.3)'; G.lineWidth=U;
   for(let r=d.Rr*0.38;r<d.Rr;r+=4*U){ circ(G,d.cx,d.cy,r); G.stroke(); }
   G.strokeStyle='rgba(255,255,255,.16)'; circ(G,d.cx,d.cy,d.Rr*0.992); G.stroke();

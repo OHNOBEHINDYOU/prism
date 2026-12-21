@@ -1,8 +1,8 @@
 /* Prism offline support.
    Online: always fetch the newest copy, and keep it for later.
    Offline, or if the network stalls: use the copy saved on this device. */
-const CACHE = 'prism-v6';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/michroma.woff2', 'fonts/share-tech-mono.woff2', 'fonts/barlow-sc-500.woff2', 'fonts/barlow-sc-600.woff2'];
+const CACHE = 'prism-v7';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/michroma.woff2', 'fonts/share-tech-mono.woff2', 'fonts/metallic-sharp.woff2', 'fonts/gun-metal.woff2', 'fonts/impact-label.woff2', 'fonts/maximum-impact.woff2', 'fonts/strong-impact.woff2', 'fonts/retro-rescued.woff2'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

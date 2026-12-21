@@ -49,5 +49,5 @@ They open the page with `#test` on the address, which is the only time the page 
 
 ## Notes
 
-- `fonts/` holds the typefaces, each with its licence.
+- `fonts/` holds the typefaces. Licence notes are included where the font came with one. Maximum Impact and Strong Impact are free for personal use only; Metallic and Retro Rescued came without a licence note.
 - `sw.js` keeps a copy of the page for offline use. Change its cache name when the list of saved files changes.
