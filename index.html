@@ -268,7 +268,7 @@ body.quiet #screen{margin:0!important;border-radius:0!important;box-shadow:none!
     <div class="foldbody" id="screenBody">
     <div class="keys">
       <button id="bFull" type="button">Full screen</button>
-      <button id="bAuto" type="button" aria-pressed="true">Auto</button>
+      <button id="bAuto" type="button" aria-pressed="false">Auto</button>
       <button id="bLock" type="button">Lock</button>
       <button id="bPip" type="button" aria-pressed="false">Mini player</button>
       <button id="bRec" type="button" aria-pressed="false">Record clip</button>
@@ -2470,7 +2470,8 @@ const STYLES={
 };
 let style='retro', hueBC=0;
 
-let mode=0, auto=true, lastSwitch=0, palTurn=0;
+let mode=0, auto=false, lastSwitch=0, palTurn=0;      /* auto: off until switched on; the choice is remembered */
+try{ auto=localStorage.getItem('prism-auto')==='1'; }catch(e){}
 function setMode(i){
   mode=(i+MODES.length)%MODES.length; lastSwitch=performance.now(); clearReq=true;
   fade(1);
@@ -2646,7 +2647,8 @@ function setMicSens(v){
 $('micSens').oninput=e=>setMicSens(+e.target.value);
 $('bMicAuto').onclick=e=>{ micAuto=!micAuto; pk=0.3; e.currentTarget.setAttribute('aria-pressed',String(micAuto)); };
 try{ const mv=parseFloat(localStorage.getItem('prism-mic')); if(isFinite(mv)) setMicSens(mv); }catch(e){}
-$('bAuto').onclick=e=>{ auto=!auto; e.currentTarget.setAttribute('aria-pressed',String(auto)); lastSwitch=performance.now(); };
+$('bAuto').onclick=e=>{ auto=!auto; e.currentTarget.setAttribute('aria-pressed',String(auto)); lastSwitch=performance.now(); try{ localStorage.setItem('prism-auto',auto?'1':'0'); }catch(err){} if(!auto&&showIdx>=0){ showIdx=-1; showUiKeys(); } };
+$('bAuto').setAttribute('aria-pressed',String(auto));
 let fs=false, locked=false, holdTimer=null, hintTimer=null, unlockedAt=0;
 function hint(m){
   const h=$('hint'); h.textContent=m; h.classList.add('on');
