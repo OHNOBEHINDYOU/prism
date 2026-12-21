@@ -146,7 +146,7 @@ function disconnect(){
   audio.pause();
   live=false; kind='idle';
 }
-function goIdle(text){ disconnect(); mark(); setNow(text||'Choose Files, Mic or Tab audio to begin, or press Demo to try it'); }
+function goIdle(text){ disconnect(); mark(); setNow(text||'Choose a sound source to begin'); }
 
 /* ---------- track tags: title, artist and cover art from MP3, M4A and FLAC files ---------- */
 function txt(bytes,enc){ try{ return new TextDecoder(enc).decode(bytes).split('\0')[0].trim(); }catch(e){ return ''; } }

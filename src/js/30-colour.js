@@ -34,7 +34,7 @@ function setPal(name){
   document.querySelectorAll('#pals button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===name)));
   $('cwRow').hidden=name!=='Custom';
   if(typeof refreshFavs==='function'&&document.body.dataset.style) refreshFavs();
-  if(typeof saveLook==='function'&&document.body.dataset.style) saveLook();
+  if(typeof saveLook==='function'&&document.body.dataset.style){ saveLook(); refreshTabs(); }
 }
 function col(t,a){
   if(a===undefined) a=1;

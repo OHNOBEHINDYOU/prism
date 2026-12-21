@@ -1,20 +1,21 @@
-/* ---------- collapsible menu ---------- */
-let folds={};
-try{ const fo=JSON.parse(localStorage.getItem('prism-folds')||'{}'); if(fo&&typeof fo==='object') folds=fo; }catch(e){}
-try{ if(!('beat' in folds)&&localStorage.getItem('prism-fold')==='1') folds.beat=true; }catch(e){}
-function setFold(btn,open){
-  btn.setAttribute('aria-expanded',String(open));
-  const body=$(btn.getAttribute('aria-controls')); if(body) body.hidden=!open;
+/* ---------- panels: each tab on the bar opens one panel above it, one at a time ---------- */
+let trayOpen='';
+function setTray(name){
+  trayOpen=name||'';
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.tray===trayOpen)));
+  document.querySelectorAll('.tray').forEach(t=>{ t.hidden=t.id!=='tray-'+trayOpen; });
 }
-document.querySelectorAll('.fold').forEach(btn=>{
-  const k=btn.dataset.fold;
-  if(k in folds) setFold(btn,!!folds[k]);
-  btn.onclick=()=>{
-    const open=btn.getAttribute('aria-expanded')!=='true';
-    setFold(btn,open); folds[k]=open;
-    try{ localStorage.setItem('prism-folds',JSON.stringify(folds)); }catch(e){}
-  };
-});
+document.querySelectorAll('.tab').forEach(b=>{ b.onclick=()=>setTray(trayOpen===b.dataset.tray?'':b.dataset.tray); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&trayOpen) setTray(''); });
+/* pressing the picture with a panel open closes the panel and does nothing else */
+$('screen').addEventListener('click',e=>{ if(trayOpen){ setTray(''); e.stopImmediatePropagation(); } },true);
+['bFile','bTab','bMic','bDemo'].forEach(id=>$(id).addEventListener('click',()=>{ if(trayOpen==='source'&&id!=='bMic'&&id!=='bDemo') setTray(''); }));
+/* the tabs show what is currently chosen */
+function refreshTabs(){
+  const st=STYLES[style]; if(!st||!MODES[mode]) return;
+  $('tvStyle').textContent=st.name; $('tvMode').textContent=MODES[mode][0]+(extra.length?' + '+extra.length:'');
+  $('tvCol').textContent=st.noPal?'Fixed':palName; $('palNone').hidden=!st.noPal;
+}
 
 /* ---------- hold a key for five seconds to read what it does ---------- */
 const HELP={
@@ -44,12 +45,8 @@ const HELP={
   bRec:'Records up to 15 seconds of the visuals as a video you can save or share.',
   bRecDel:'Throws away the clip you just recorded.',
   bSmooth:'Switches the Scope and X-Y traces between the raw, jagged signal and a soft, flowing line.',
-  bPic:'Lets you choose a picture from this device. The Picture modes then bend and reshape it in time with the music.',
-  bPicReset:'Goes back to the built-in picture.',
   bCombine:'Lets you layer up to three display modes on the screen at once. While it is on, each display mode key adds or removes a layer instead of replacing the picture.',
   bSp:'Links Prism to your Spotify account so it can show the track that is playing, put its cover on the record and move the tonearm with the song. It cannot hear Spotify, so keep the microphone on.',
-  bMdl:'Lets you choose a 3D model from this device. It must be a single .glb file. The model then spins, swells and twists in time with the music.',
-  bMdlReset:'Goes back to the built-in 3D shape.',
   bClicks:'Turns the clicking sounds of the keys and sliders on or off.'
 };
 let tipTimer=null, tipFor=null, tipShown=null;
@@ -102,7 +99,7 @@ function setStyle(name,preset){
 }
 Object.keys(STYLES).forEach(k=>{
   const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=STYLES[k].name;
-  b.onclick=()=>setStyle(k,true); $('styles').appendChild(b);
+  b.style.setProperty('--sw','rgb('+STYLES[k].bg+')'); b.onclick=()=>setStyle(k,true); $('styles').appendChild(b);
 });
 setPal('Phosphor'); mark();
 let savedStyle='retro';
@@ -111,7 +108,8 @@ setStyle(savedStyle,true);
 renderFavs(); autoLabels(); recLabel();
 /* put back the look that was on screen last time: style, display mode, layers and colour */
 try{ const L=JSON.parse(localStorage.getItem('prism-look')||'null'); if(L&&STYLES[L.s]&&typeof L.m==='string'){ applyFav(L); if(L.c&&!combine){ combine=true; $('bCombine').setAttribute('aria-pressed','true'); } } }catch(e){}
-lookReady=true; modeUi();
+lookReady=true; modeUi(); refreshTabs();
+if(!live) setTray('source');      /* nothing is playing yet, so the first thing offered is where to play from */
 /* typefaces: use the copies that ship with the page; fall back to the web copies only if they are missing */
 function webFonts(){
   if(document.getElementById('webfonts')) return;

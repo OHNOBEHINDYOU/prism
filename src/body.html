@@ -1,179 +1,167 @@
 <body>
-<header>
-  <div class="brand">
-    <h1>Prism</h1>
-    <span>Direct drive audio visualiser</span>
-  </div>
-  <div class="disc" id="disc" aria-hidden="true"></div>
-  <p class="readout"><span id="now">Choose Files, Mic or Tab audio to begin, or press Demo to try it</span><span id="bpm"></span></p>
-</header>
 <div id="screen">
   <video id="pip" muted playsinline webkit-playsinline autoplay aria-hidden="true"></video>
   <canvas id="c" aria-label="Audio visualisation"></canvas>
   <div id="grat" aria-hidden="true"></div>
   <p id="hint" role="status"></p>
 </div>
-<section class="panel" aria-label="Controls">
-  <div class="grp">
-    <span class="lbl">Input</span>
-    <div class="keys">
-      <button id="bFile" type="button">Files</button>
-      <button id="bMic" type="button">Mic</button>
-      <input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.aif,.aiff,.caf,.mp4" multiple tabindex="-1" aria-hidden="true">
-      <button id="bDemo" type="button">Demo</button>
-      <button id="bTab" type="button">Tab audio</button>
-    </div>
-  </div>
-  <div class="grp" id="transport" hidden>
-    <span class="lbl">Transport</span>
-    <div class="keys">
+<footer id="dock" aria-label="Controls">
+  <h1 class="brand">PRISM</h1>
+  <div class="np">
+    <div id="transport" hidden>
+      <button id="bPrev" type="button">Previous</button>
       <button id="bPlay" type="button">Pause</button>
       <button id="bNext" type="button">Next</button>
-      <button id="bPrev" type="button">Previous</button>
     </div>
+    <p class="readout"><span id="now">Choose a sound source to begin</span><span id="bpm"></span></p>
   </div>
-  <div class="grp" id="demoGrp" hidden>
-    <span class="lbl">Demo beat</span>
-    <div class="keys">
-      <button id="bDemoNext" type="button">Next beat</button>
-      <button id="bDemoPrev" type="button">Previous beat</button>
-    </div>
+  <nav class="tabs" aria-label="Panels">
+    <button type="button" class="tab" data-tray="source" aria-expanded="false" aria-controls="tray-source"><small>Sound</small>Source</button>
+    <button type="button" class="tab" data-tray="style" aria-expanded="false" aria-controls="tray-style"><small>Screen style</small><span id="tvStyle">Retro</span></button>
+    <button type="button" class="tab" data-tray="mode" aria-expanded="false" aria-controls="tray-mode"><small>Display mode</small><span id="tvMode">Scope</span></button>
+    <button type="button" class="tab" data-tray="colour" aria-expanded="false" aria-controls="tray-colour"><small>Colour</small><span id="tvCol">Phosphor</span></button>
+    <button type="button" class="tab" data-tray="looks" aria-expanded="false" aria-controls="tray-looks"><small>Saved and shows</small>Looks</button>
+    <button type="button" class="tab" data-tray="set" aria-expanded="false" aria-controls="tray-set"><small>Levels and extras</small>Settings</button>
+    <button type="button" class="tab" data-tray="help" aria-expanded="false" aria-controls="tray-help"><small>Shortcuts</small>Help</button>
+  </nav>
+  <div class="quick">
+    <button id="bAuto" type="button" aria-pressed="false">Auto change</button>
+    <button id="bFull" type="button">Full screen</button>
+    <button id="bLock" type="button">Lock</button>
   </div>
-  <div class="grp" id="micGrp" hidden>
-    <span class="lbl">Microphone and line in</span>
-    <div class="keys fad">
-      <span class="lbl">Source</span>
-      <select id="micDev" class="sel" aria-label="Input source"><option value="">Default input</option></select>
-    </div>
-    <div class="keys fad">
-      <span class="lbl">Low</span>
-      <input type="range" class="fader" id="micSens" min="-2" max="3" step="0.5" value="0" style="--stops:10" aria-label="Microphone sensitivity">
-      <span class="lbl">High</span>
-      <button id="bMicAuto" type="button" aria-pressed="true">Auto level</button>
-    </div>
-  </div>
-  <div class="grp">
-    <span class="lbl">Screen style</span>
-    <div class="keys scroll" id="styles"></div>
-  </div>
-  <div class="grp">
-    <span class="lbl">Display mode</span>
-    <div class="keys scroll" id="modes"></div>
-    <div class="keys"><button id="bCombine" type="button" aria-pressed="false">Combine</button></div>
-  </div>
-  <div class="grp" id="optGrp" hidden>
-    <span class="lbl">Mode options</span>
-    <div class="keys">
-      <button id="bSmooth" type="button" aria-pressed="false" hidden>Smooth lines</button>
-      <button id="bPic" type="button" hidden>Choose picture</button>
-      <button id="bPicReset" type="button" hidden>Reset picture</button>
-      <select id="mdlPick" class="sel" aria-label="3D model" hidden></select>
-      <button id="bMdl" type="button" hidden>Choose model</button>
-      <button id="bMdlReset" type="button" hidden>Reset model</button>
-    </div>
-    <input type="file" id="picFile" accept="image/*" tabindex="-1" aria-hidden="true">
-    <input type="file" id="mdlFile" accept=".glb,model/gltf-binary,application/octet-stream" tabindex="-1" aria-hidden="true">
-  </div>
-  <div class="grp" id="palGrp">
-    <span class="lbl">Colour</span>
-    <div class="keys scroll" id="pals"></div>
-    <div class="keys fad" id="cwRow" hidden>
-      <canvas id="cw" width="240" height="240" tabindex="0" role="slider" aria-label="Colour wheel: drag to choose a colour"></canvas>
-      <div class="cwside">
+  <div id="over">
+    <p id="msg" role="status"></p>
+    <section class="tray slim" id="tray-source" hidden>
+      <div class="grp">
+        <span class="lbl">Play music from</span>
+        <div class="keys">
+          <button id="bFile" type="button">Files</button>
+          <input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.aif,.aiff,.caf,.mp4" multiple tabindex="-1" aria-hidden="true" hidden>
+          <button id="bTab" type="button">Tab audio</button>
+          <button id="bMic" type="button">Mic or line in</button>
+          <button id="bDemo" type="button">Demo beat</button>
+        </div>
+      </div>
+      <div class="grp" id="demoGrp" hidden>
+        <span class="lbl">Demo beat</span>
+        <div class="keys">
+          <button id="bDemoPrev" type="button">Previous beat</button>
+          <button id="bDemoNext" type="button">Next beat</button>
+        </div>
+      </div>
+      <div class="grp" id="micGrp" hidden>
+        <span class="lbl">Microphone and line in</span>
         <div class="keys fad">
-          <span class="lbl">Dark</span>
-          <input type="range" class="fader" id="cwV" min="0.3" max="1" step="0.1" value="1" style="--stops:7" aria-label="Custom colour brightness">
-          <span class="lbl">Bright</span>
+          <select id="micDev" class="sel" aria-label="Input source"><option value="">Default input</option></select>
         </div>
-        <div class="keys" id="cwSch">
-          <button type="button" data-k="one" aria-pressed="true">One colour</button>
-          <button type="button" data-k="two" aria-pressed="false">Opposites</button>
-          <button type="button" data-k="three" aria-pressed="false">Triad</button>
-          <button type="button" data-k="near" aria-pressed="false">Neighbours</button>
+        <div class="keys fad">
+          <span class="lbl">Low</span>
+          <input type="range" class="fader" id="micSens" min="-2" max="3" step="0.5" value="0" style="--stops:10" aria-label="Microphone sensitivity">
+          <span class="lbl">High</span>
+          <button id="bMicAuto" type="button" aria-pressed="true">Auto level</button>
         </div>
       </div>
-    </div>
-  </div>
-  <div class="grp">
-    <span class="lbl">View</span>
-    <div class="keys">
-      <button id="bFull" type="button">Full screen</button>
-      <button id="bAuto" type="button" aria-pressed="false">Auto change</button>
-      <button id="bLock" type="button">Lock</button>
-    </div>
-  </div>
-  <div class="grp">
-    <button type="button" class="fold" id="bFoldFav" data-fold="fav" aria-expanded="false" aria-controls="favBody">Favourites</button>
-    <div class="foldbody" id="favBody" hidden>
-      <div class="keys scroll" id="favs">
-        <button id="bFavAdd" type="button">Save look</button>
-        <button id="bFavDel" type="button" hidden>Remove</button>
+      <div class="grp" id="spGrp">
+        <span class="lbl">Spotify link (optional): shows what is playing on your account</span>
+        <div class="keys fad">
+          <input type="text" id="spId" class="sel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" placeholder="Paste your Client ID here" aria-label="Spotify Client ID">
+          <button id="bSp" type="button" aria-pressed="false">Connect</button>
+        </div>
+        <p id="spMsg"></p>
       </div>
-    </div>
-  </div>
-  <div class="grp" id="showGrp">
-    <button type="button" class="fold" id="bFoldShow" data-fold="show" aria-expanded="false" aria-controls="showBody">Shows</button>
-    <div class="foldbody" id="showBody" hidden>
-      <div class="keys scroll" id="shows"></div>
-    </div>
-  </div>
-  <div class="grp" id="setGrp">
-    <button type="button" class="fold" id="bFoldSet" data-fold="set" aria-expanded="false" aria-controls="setBody">Settings</button>
-    <div class="foldbody" id="setBody" hidden>
-      <span class="lbl">Gain</span>
-      <div class="keys fad">
-        <span class="lbl">Low</span>
-        <input type="range" class="fader" id="sens" min="0.4" max="3" step="0.2" value="1" style="--stops:13" aria-label="Gain">
-        <span class="lbl">High</span>
-      </div>
-      <span class="lbl">Beat sensitivity</span>
-      <div class="keys fad">
-        <span class="lbl">Calm</span>
-        <input type="range" class="fader" id="beatSens" min="-1" max="1" step="0.25" value="0" style="--stops:8" aria-label="Beat sensitivity">
-        <span class="lbl">Eager</span>
-      </div>
-      <span class="lbl">Auto change</span>
+    </section>
+    <section class="tray" id="tray-style" hidden>
+      <div class="keys grid" id="styles"></div>
+    </section>
+    <section class="tray" id="tray-mode" hidden>
+      <div class="keys grid" id="modes"></div>
       <div class="keys">
-        <button id="bAutoEvery" type="button">Every 32 beats</button>
-        <button id="bAutoFrom" type="button" aria-pressed="false">From everything</button>
+        <button id="bCombine" type="button" aria-pressed="false">Combine up to three</button>
+        <span id="optGrp" hidden><button id="bSmooth" type="button" aria-pressed="false">Smooth lines</button></span>
       </div>
-      <span class="lbl">Screen and sound</span>
-      <div class="keys">
-        <button id="bPip" type="button" aria-pressed="false">Mini player</button>
-        <button id="bRec" type="button" aria-pressed="false">Record clip</button>
-        <button id="bRecDel" type="button" hidden>Discard clip</button>
-        <button id="bGrid" type="button" aria-pressed="true">Grid</button>
-        <button id="bClicks" type="button" aria-pressed="true">Key clicks</button>
+    </section>
+    <section class="tray" id="tray-colour" hidden>
+      <p class="help" id="palNone" hidden>This screen style has its own fixed colours.</p>
+      <div class="grp" id="palGrp">
+        <div class="keys grid" id="pals"></div>
+        <div class="keys fad" id="cwRow" hidden>
+          <canvas id="cw" width="240" height="240" tabindex="0" role="slider" aria-label="Colour wheel: drag to choose a colour"></canvas>
+          <div class="cwside">
+            <div class="keys fad">
+              <span class="lbl">Dark</span>
+              <input type="range" class="fader" id="cwV" min="0.3" max="1" step="0.1" value="1" style="--stops:7" aria-label="Custom colour brightness">
+              <span class="lbl">Bright</span>
+            </div>
+            <div class="keys" id="cwSch">
+              <button type="button" data-k="one" aria-pressed="true">One colour</button>
+              <button type="button" data-k="two" aria-pressed="false">Opposites</button>
+              <button type="button" data-k="three" aria-pressed="false">Triad</button>
+              <button type="button" data-k="near" aria-pressed="false">Neighbours</button>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-  <div class="grp" id="spGrp">
-    <button type="button" class="fold" id="bFoldSp" data-fold="sp" aria-expanded="false" aria-controls="spBody">Spotify</button>
-    <div class="foldbody" id="spBody" hidden>
-      <div class="keys fad">
-        <input type="text" id="spId" class="sel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" placeholder="Paste your Client ID here" aria-label="Spotify Client ID">
+    </section>
+    <section class="tray" id="tray-looks" hidden>
+      <div class="grp">
+        <span class="lbl">Your saved looks</span>
+        <div class="keys" id="favs">
+          <button id="bFavAdd" type="button">Save this look</button>
+          <button id="bFavDel" type="button" hidden>Remove</button>
+        </div>
       </div>
-      <div class="keys">
-        <button id="bSp" type="button" aria-pressed="false">Connect</button>
+      <div class="grp" id="showGrp">
+        <span class="lbl">Shows: ready-made runs of looks that change with the music</span>
+        <div class="keys" id="shows"></div>
       </div>
-      <p id="spMsg"></p>
-    </div>
-  </div>
-  <div class="grp" id="helpGrp">
-    <button type="button" class="fold" id="bFoldHelp" data-fold="help" aria-expanded="false" aria-controls="helpBody">Help</button>
-    <div class="foldbody" id="helpBody" hidden>
-      <p class="help">Choose a sound source under Input, then a screen style, a display mode and a colour. Your look is remembered for next time. Hover over any key to read what it does.</p>
+    </section>
+    <section class="tray slim" id="tray-set" hidden>
+      <div class="grp">
+        <span class="lbl">Gain: how strongly the picture reacts</span>
+        <div class="keys fad">
+          <span class="lbl">Low</span>
+          <input type="range" class="fader" id="sens" min="0.4" max="3" step="0.2" value="1" style="--stops:13" aria-label="Gain">
+          <span class="lbl">High</span>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lbl">Beat sensitivity</span>
+        <div class="keys fad">
+          <span class="lbl">Calm</span>
+          <input type="range" class="fader" id="beatSens" min="-1" max="1" step="0.25" value="0" style="--stops:8" aria-label="Beat sensitivity">
+          <span class="lbl">Eager</span>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lbl">Auto change: how often, and what it picks from</span>
+        <div class="keys">
+          <button id="bAutoEvery" type="button">Every 32 beats</button>
+          <button id="bAutoFrom" type="button" aria-pressed="false">From everything</button>
+        </div>
+      </div>
+      <div class="grp">
+        <span class="lbl">Extras</span>
+        <div class="keys">
+          <button id="bPip" type="button" aria-pressed="false">Mini player</button>
+          <button id="bRec" type="button" aria-pressed="false">Record clip</button>
+          <button id="bRecDel" type="button" hidden>Discard clip</button>
+          <button id="bGrid" type="button" aria-pressed="true">Grid</button>
+          <button id="bClicks" type="button" aria-pressed="true">Key clicks</button>
+        </div>
+      </div>
+    </section>
+    <section class="tray slim" id="tray-help" hidden>
+      <p class="help">Choose a sound source, then a screen style, a display mode and a colour. Your look is remembered for next time. Hover over any key to read what it does.</p>
       <dl class="help">
         <dt>Space</dt><dd>Play or pause</dd>
         <dt>Left / Right</dt><dd>Previous or next display mode</dd>
         <dt>Up / Down</dt><dd>Previous or next colour</dd>
         <dt>S</dt><dd>Next screen style</dd>
-        <dt>C</dt><dd>Next colour</dd>
         <dt>F</dt><dd>Full screen</dd>
-        <dt>H</dt><dd>Hide or show the controls (or click the screen)</dd>
+        <dt>H</dt><dd>Hide or show the controls (or click the picture)</dd>
+        <dt>Esc</dt><dd>Close the open panel</dd>
       </dl>
-    </div>
+    </section>
   </div>
-  <p id="msg" role="status"></p>
-</section>
+</footer>
 <div id="tip" role="tooltip" hidden></div>

@@ -1,7 +1,24 @@
 /* ---------- controls ---------- */
+/* a small drawing for each display mode, so the grid can be read at a glance */
+const ICON={x:'M12 4a8 8 0 100 16 8 8 0 000-16',
+  Scope:'M2 12c2-8 4-8 6 0s4 8 6 0 4-8 6 0',Bars:'M4 20V10M8 20V5M12 20v-8M16 20V8M20 20v-5',
+  Radial:'M12 9a3 3 0 100 6 3 3 0 000-6M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
+  Mirror:'M4 9v6M8 6v12M12 3v18M16 7v10M20 10v4',Blob:'M2 12c4-9 8-3 10-6s6 0 10 6c-4 9-8 3-10 6s-6 0-10-6z',
+  Particles:'M5 6h.01M12 4h.01M19 7h.01M8 12h.01M16 11h.01M4 18h.01M12 19h.01M20 17h.01M12 12h.01',
+  Kaleidoscope:'M12 2l8.7 5v10L12 22l-8.7-5V7zM12 2v20M3.3 7l17.4 10M20.7 7L3.3 17',Tunnel:'M3 3h18v18H3zM7 7h10v10H7zM10.5 10.5h3v3h-3z',
+  Ribbons:'M2 8c5-4 7 4 10 0s7-4 10 0M2 12c5-4 7 4 10 0s7-4 10 0M2 16c5-4 7 4 10 0s7-4 10 0',
+  Orbs:'M3 10a4 4 0 108 0 4 4 0 10-8 0M14.5 7.5a2.5 2.5 0 105 0 2.5 2.5 0 10-5 0M12 17a3 3 0 106 0 3 3 0 10-6 0',
+  Terrain:'M2 18l5-8 4 5 4-9 7 12zM2 21h20','X-Y':'M12 12c-3-5-8-5-8 0s5 5 8 0 8-5 8 0-5 5-8 0z',
+  Dots:'M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01',
+  Lobes:'M2 12c3-8 7-8 10 0 3-8 7-8 10 0-3 8-7 8-10 0-3 8-7 8-10 0z',Spikes:'M3 11v2M6 8v8M9 10v4M12 4v16M15 9v6M18 6v12M21 11v2',
+  Area:'M2 20v-6l5-5 4 4 5-8 6 7v8z',Contours:'M12 3c5 0 9 3 9 8s-3 10-9 10-9-4-9-9 4-9 9-9zM12 8c2 0 4 1 4 4s-2 4-4 4-4-1-4-4 2-4 4-4z',
+  'Disc 3D':'M2 9c0-2 4.5-4 10-4s10 2 10 4-4.5 4-10 4S2 11 2 9zM2 9v6c0 2 4.5 4 10 4s10-2 10-4V9',
+  Meters:'M3 17a9 9 0 0118 0M12 17l5-7',Analyser:'M4 20v-4M4 13v-1M9 20v-9M9 8V7M14 20v-6M14 11v-1M19 20V8',
+  Grooves:'M12 3a9 9 0 100 18 9 9 0 000-18M12 8a4 4 0 100 8 4 4 0 000-8M12 11.5v1',Polygons:'M12 2l9 6.5-3.5 11h-11L3 8.5z',
+  Wireframe:'M12 2l9 5v10l-9 5-9-5V7zM12 12l9-5M12 12v10M12 12L3 7',Poster:'M4 3h16v18H4zM12 9a3 3 0 100 6 3 3 0 000-6'};
 function buildModes(){
   const box=$('modes'); box.textContent='';
-  MODES.forEach((m,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=m[0]; b.onclick=()=>pickMode(i); box.appendChild(b); });
+  MODES.forEach((m,i)=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICON[m[0]]||ICON.x)+'"/></svg>'; b.appendChild(document.createTextNode(m[0])); b.onclick=()=>pickMode(i); box.appendChild(b); });
 }
 Object.keys(PALS).forEach(k=>{
   const b=document.createElement('button'); b.type='button'; b.dataset.k=k;
@@ -129,11 +146,11 @@ function exitFs(){
   if(rec) recStop();
   fs=false;
   try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
-  showUI();
+  showUI.force=true; showUI(); showUI.force=false;      /* leaving full screen or unlocking always brings the bar back */
 }
 function unlock(){ locked=false; unlockedAt=performance.now(); lastSwitch=unlockedAt; exitFs(); }
-$('bFull').onclick=()=>{ enterFs(); hint('Tap the screen to bring the controls back'); };
-$('bLock').onclick=()=>{ locked=true; enterFs(); hint('Locked - hold the screen for 2 seconds to unlock'); };
+$('bFull').onclick=()=>{ enterFs(); hint('Click the picture to bring the controls back'); };
+$('bLock').onclick=()=>{ locked=true; enterFs(); hint('Locked - hold the picture for 2 seconds to unlock'); };
 document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&fs&&!locked) exitFs(); });
 const scr=$('screen');
 scr.addEventListener('pointerdown',()=>{ if(locked){ hint('Keep holding to unlock'); clearTimeout(holdTimer); holdTimer=setTimeout(unlock,2000); } });
@@ -174,7 +191,7 @@ addEventListener('keydown',e=>{
 
 /* ---------- favourites ---------- */
 let favs=[], favPos=-1;
-try{ const fv=JSON.parse(localStorage.getItem('prism-favs')||'[]'); if(Array.isArray(fv)) favs=fv.filter(f=>f&&STYLES[f.s]&&typeof f.m==='string'&&f.m!=='Lyrics').slice(0,12); favs.forEach(f=>{ if(f.m==='Picture 3D') f.m='Model 3D'; }); }catch(e){}
+try{ const fv=JSON.parse(localStorage.getItem('prism-favs')||'[]'); if(Array.isArray(fv)) favs=fv.filter(f=>f&&STYLES[f.s]&&typeof f.m==='string'&&['Ferrofluid','Picture 2D','Picture 3D','Model 3D','Lyrics'].indexOf(f.m)<0).slice(0,12); favs.forEach(f=>{ if(Array.isArray(f.x)) f.x=f.x.filter(n=>['Ferrofluid','Picture 2D','Picture 3D','Model 3D','Lyrics'].indexOf(n)<0); }); }catch(e){}
 const curLook=()=>{ const o={s:style,m:MODES[mode]?MODES[mode][0]:'',p:palName}; if(extra.length) o.x=extra.slice(); return o; };
 const sameLook=(a,b)=>a.s===b.s&&a.m===b.m&&(a.x||[]).join('|')===(b.x||[]).join('|')&&(!!STYLES[a.s].noPal||a.p===b.p);
 function saveFavs(){ try{ localStorage.setItem('prism-favs',JSON.stringify(favs)); }catch(e){} }
@@ -212,7 +229,7 @@ $('bFavDel').onclick=()=>{
 const SHOWS=[
   {n:'Hi-fi night',l:[{s:'retro',m:'Scope',p:'Phosphor'},{s:'vfd',m:'Analyser'},{s:'retro',m:'Bars',p:'Amber'},{s:'meter',m:'Meters'},{s:'vinyl',m:'Grooves',p:'Sunset'},{s:'led',m:'Bars',p:'Ember'},{s:'retro',m:'X-Y',p:'Phosphor'}]},
   {n:'Neon club',l:[{s:'modern',m:'Tunnel',p:'Neon'},{s:'modern',m:'Bars',p:'Vapour',x:['Radial']},{s:'vector',m:'Wireframe',p:'Neon'},{s:'modern',m:'Kaleidoscope',p:'Vapour'},{s:'modern',m:'Mirror',p:'Neon',x:['Particles']},{s:'console',m:'Polygons',p:'Spectrum'},{s:'modern',m:'Disc 3D',p:'Spectrum'}]},
-  {n:'Liquid',l:[{s:'modern',m:'Ferrofluid',p:'Mono'},{s:'modern',m:'Blob',p:'Ocean',x:['Orbs']},{s:'modern',m:'Contours',p:'Teal'},{s:'modern',m:'Ribbons',p:'Ice'},{s:'modern',m:'Ferrofluid',p:'Violet'},{s:'modern',m:'Blob',p:'Aurora',x:['Contours']}]},
+  {n:'Liquid',l:[{s:'modern',m:'Blob',p:'Ocean',x:['Orbs']},{s:'modern',m:'Contours',p:'Teal'},{s:'modern',m:'Ribbons',p:'Ice'},{s:'modern',m:'Blob',p:'Aurora',x:['Contours']}]},
   {n:'Geometry',l:[{s:'vector',m:'Wireframe',p:'Neon'},{s:'modern',m:'Lobes',p:'Spectrum',x:['Contours']},{s:'console',m:'Polygons',p:'Spectrum'},{s:'modern',m:'Disc 3D',p:'Spectrum'},{s:'modern',m:'Spikes',p:'Cobalt',x:['Radial']},{s:'modern',m:'Model 3D',p:'Neon'},{s:'vector',m:'Kaleidoscope',p:'Vapour'}]},
   {n:'Sunset',l:[{s:'vinyl',m:'Grooves',p:'Sunset'},{s:'modern',m:'Ribbons',p:'Sunset'},{s:'modern',m:'Mirror',p:'Dusk',x:['Blob']},{s:'modern',m:'Terrain',p:'Sunset'},{s:'retro',m:'Scope',p:'Amber'},{s:'modern',m:'Area',p:'Fire'}]},
   {n:'Print shop',l:[{s:'print',m:'Poster',p:'Riso'},{s:'print',m:'Dots',p:'Riso'},{s:'print',m:'Mirror',p:'Riso'},{s:'print',m:'Contours',p:'Riso'},{s:'print',m:'Spikes',p:'Riso',x:['Blob']},{s:'print',m:'Radial',p:'Riso'}]},
@@ -384,56 +401,9 @@ $('bClicks').onclick=e=>{
 
 /* ---------- options that belong to particular display modes ---------- */
 function modeUi(){
-  const nm=MODES[mode]?MODES[mode][0]:'', tr=nm==='Scope'||nm==='X-Y', pc=nm.indexOf('Picture')===0, md=nm==='Model 3D';
-  $('optGrp').hidden=!(tr||pc||md); $('bSmooth').hidden=!tr; $('bPic').hidden=!pc;
-  $('bMdl').hidden=!md; $('bMdlReset').hidden=!(md&&MDL.own); $('mdlPick').hidden=!md;
-  if(document.activeElement!==$('mdlPick')) $('mdlPick').value=MDL.busy||MDL.pick||'knot';
-  let own=false; try{ own=!!localStorage.getItem('prism-pic'); }catch(e){}
-  $('bPicReset').hidden=!(pc&&(own||picOwn));
+  const nm=MODES[mode]?MODES[mode][0]:'', tr=nm==='Scope'||nm==='X-Y';
+  $('optGrp').hidden=!tr;
   $('bSmooth').setAttribute('aria-pressed',String(smoothTrace));
   const solo=!!(MODES[mode]&&MODES[mode][2]), bc=$('bCombine');      /* modes that fill the screen their own way cannot be layered */
   bc.disabled=solo; bc.title=solo?nm+' fills the screen its own way, so it cannot be combined. Choose another display mode to layer.':HELP.bCombine;
 }
-let picOwn=false;
-$('bMdl').onclick=()=>$('mdlFile').click();
-$('mdlFile').onchange=e=>{
-  const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  say('Reading the model...');
-  f.arrayBuffer().then(b=>mdlLoad(b,true)).catch(()=>say('That file could not be opened.'));
-};
-$('bMdlReset').onclick=()=>{ MDL.busy=''; mdlSet(builtInModel(),false); MDL.tried=true; MDL.hasOwn=false; MDLDB.put(null); mdlPick('knot'); };
-{
-  const sel=$('mdlPick'), opt=(v,t)=>{ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); };
-  Object.keys(MDL_SETS).forEach(k=>opt(k,MDL_SETS[k][0])); opt('knot','Knot'); opt('own','Your own file');
-  sel.onchange=()=>{
-    const v=sel.value; MDL.tried=true;
-    if(v==='knot'){ MDL.busy=''; mdlSet(builtInModel(),false); mdlPick('knot'); }
-    else if(v==='own'){ if(MDL.hasOwn) MDLDB.get().then(b=>{ if(b&&b.byteLength) mdlLoad(b,false); else $('mdlFile').click(); }); else { modeUi(); $('mdlFile').click(); } }
-    else mdlPreset(v,false);
-  };
-}
-$('bSmooth').onclick=()=>{ smoothTrace=!smoothTrace; try{ localStorage.setItem('prism-smooth',smoothTrace?'1':'0'); }catch(e){} modeUi(); };
-function loadPicture(url,keep){
-  const im=new Image();
-  im.onload=()=>{
-    try{
-      setPicture(im,im.naturalWidth||im.width,im.naturalHeight||im.height); picOwn=true; say('');
-      if(keep){ try{ const k=document.createElement('canvas'); k.width=k.height=320; k.getContext('2d').drawImage(pic.c,0,0,320,320); localStorage.setItem('prism-pic',k.toDataURL('image/jpeg',0.82)); }catch(e){} }
-    }catch(e){ say('That picture could not be used.'); }
-    if(keep) URL.revokeObjectURL(url); modeUi();
-  };
-  im.onerror=()=>{ if(keep){ URL.revokeObjectURL(url); say('That picture could not be opened. JPEG and PNG pictures work best.'); } };
-  im.src=url;
-}
-$('bPic').onclick=()=>$('picFile').click();
-$('picFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) loadPicture(URL.createObjectURL(f),true); };
-$('bPicReset').onclick=()=>{ pic=null; picOwn=false; try{ localStorage.removeItem('prism-pic'); }catch(e){} modeUi(); };
-try{ const sp=localStorage.getItem('prism-pic'); if(sp) loadPicture(sp,false); }catch(e){}
-
-/* ---------- hidden extra: pressing the little record in the header turns the ferrofluid rainbow ---------- */
-$('disc').addEventListener('click',()=>{
-  ferroRainbow=!ferroRainbow;
-  const i=MODES.findIndex(m=>m[0]==='Ferrofluid'); if(i>=0) setMode(i);
-  say(ferroRainbow?'Rainbow ferrofluid on. Press the record again to switch it off.':'Rainbow ferrofluid off.');
-});
-

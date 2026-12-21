@@ -620,7 +620,7 @@ function setMode(i){
   /* layers that no longer make sense are dropped: the chosen mode itself, ones this screen style lacks, and any when the chosen mode fills the screen its own way */
   const keep=extra.filter(n=>combine&&!MODES[mode][2]&&n!==MODES[mode][0]&&MODES.some(m=>m[0]===n&&!m[2])); extra.length=0; keep.slice(-2).forEach(n=>extra.push(n));
   document.querySelectorAll('#modes button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===mode||extra.indexOf(MODES[k][0])>=0)));
-  lastSwitchBeat=beatCount; refreshFavs(); modeUi(); saveLook();
+  lastSwitchBeat=beatCount; refreshFavs(); modeUi(); saveLook(); refreshTabs();
 }
 /* choosing a display mode: normally it replaces the current one; with Combine on, up to three are layered */
 function pickMode(i){

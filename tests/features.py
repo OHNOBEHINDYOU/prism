@@ -21,19 +21,26 @@ with sync_playwright() as p:
     q("document.getElementById('bCombine').click()"); q("document.querySelector('#styles button[data-k=\"vinyl\"]').click()")
     chk(q("document.getElementById('bCombine').disabled") and 'cannot be combined' in q("document.getElementById('bCombine').title"),'combine not disabled on Grooves')
     q("[...document.querySelectorAll('#modes button')].find(b=>b.textContent==='Bars').click()"); chk(not q("document.getElementById('bCombine').disabled"),'combine stuck disabled')
-    # 4 folds
-    for f in ['bFoldSet','bFoldHelp','bFoldFav','bFoldShow','bFoldSp']:
-        q(f"document.getElementById('{f}').click()"); chk(q(f"!document.getElementById(document.getElementById('{f}').getAttribute('aria-controls')).hidden"),f+' did not open')
-    chk(q("!!document.getElementById('sens').offsetParent&&!!document.getElementById('beatSens').offsetParent&&!!document.getElementById('bPip').offsetParent"),'settings contents hidden')
-    chk(not q("[...document.querySelectorAll('.panel button')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).length"),'clipped label')
-    # 5 ferrofluid on the graphics card, and the page under its security policy
+    # 4 panels: one at a time, Esc and a press on the picture close them
+    pg.keyboard.press('Escape')
+    for t in ['source','style','mode','colour','looks','set','help']:
+        q(f"document.querySelector('.tab[data-tray={t}]').click()"); chk(q("[...document.querySelectorAll('.tray:not([hidden])')].map(e=>e.id).join()")=='tray-'+t,t+' panel did not open alone')
+        chk(not q("[...document.querySelectorAll('#dock button')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).length"),t+' clipped label')
+        r=q("(()=>{const r=document.querySelector('.tray:not([hidden])').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,innerWidth,innerHeight]})()"); chk(r[0]>=0 and r[1]>=0 and r[2]<=r[4] and r[3]<=r[5],t+' panel off screen '+str(r))
+    pg.keyboard.press('Escape'); chk(not q("document.querySelector('.tray:not([hidden])')"),'Esc')
+    q("document.querySelector('.tab[data-tray=mode]').click()"); pg.mouse.click(300,200); chk(not q("document.querySelector('.tray:not([hidden])')") and not q("document.body.classList.contains('quiet')"),'picture press should only close the panel')
+    chk(q("document.getElementById('tvStyle').textContent")=='Vinyl' and q("document.getElementById('tvMode').textContent")=='Bars','tab values '+q("document.getElementById('tvStyle').textContent+'/'+document.getElementById('tvMode').textContent"))
+    # 5 removed modes are gone, and an old saved look that used one does not break the page
+    names=q("[...document.querySelectorAll('#modes button')].map(b=>b.textContent)"); chk(not [n for n in names if n in('Ferrofluid','Picture 2D','Model 3D')],'removed modes still listed'); chk(len(names)==19,'mode count '+str(len(names)))
+    q("localStorage.setItem('prism-look',JSON.stringify({s:'modern',m:'Ferrofluid',p:'Neon',x:['Model 3D']}));localStorage.setItem('prism-favs',JSON.stringify([{s:'modern',m:'Ferrofluid',p:'Mono'},{s:'modern',m:'Bars',p:'Neon',x:['Picture 2D']}]))")
     pg.goto('http://localhost:8765/#test'); pg.reload(); pg.wait_for_timeout(900)
-    q("document.querySelector('#styles button[data-k=\"modern\"]').click()"); q("[...document.querySelectorAll('#modes button')].find(b=>b.textContent==='Ferrofluid').click()"); q("document.getElementById('bDemo').click()"); pg.wait_for_timeout(2500)
-    pg.screenshot(path='/tmp/ui.png')
-    q("document.getElementById('disc').click()"); pg.wait_for_timeout(1200); q("document.body.classList.add('quiet')"); pg.wait_for_timeout(600); pg.screenshot(path='/tmp/ferro-rb.png'); q("document.body.classList.remove('quiet')"); q("document.getElementById('disc').click()")
-    # print speed
+    chk(q("document.body.dataset.style")=='modern' and q("document.querySelectorAll('#modes button[aria-pressed=true]').length")==1,'old look not handled'); chk(q("document.querySelectorAll('#favs button').length")<=3,'old favourite kept')
+    q("document.getElementById('bDemo').click()"); pg.wait_for_timeout(1500)
+    # lock, then hold the picture to unlock
+    q("document.getElementById('bLock').click()"); pg.wait_for_timeout(400); chk(q("getComputedStyle(document.getElementById('dock')).display")=='none','lock did not hide the bar')
+    pg.mouse.move(500,300); pg.mouse.down(); pg.wait_for_timeout(2400); pg.mouse.up(); pg.wait_for_timeout(400); chk(q("getComputedStyle(document.getElementById('dock')).display")!='none','unlock failed')
     q("document.querySelector('#styles button[data-k=\"print\"]').click()")
-    for m in ['Poster','Kaleidoscope','Bars']:
+    for m in ['Poster','Kaleidoscope']:
         q(f"[...document.querySelectorAll('#modes button')].find(b=>b.textContent==='{m}').click()"); pg.wait_for_timeout(600)
         print('print',m,'fps',q("new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++;performance.now()-t0>3000?r(Math.round(n/3)):requestAnimationFrame(f)};f()})"))
     # hidden-tab clock is the worker
