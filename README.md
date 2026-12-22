@@ -49,6 +49,6 @@ They open the page with `#test` on the address, which is the only time the page 
 
 ## Notes
 
-- `fonts/` holds the open-licence typefaces with their licence files: LCD Dot Matrix HD44780U (CC BY-SA 3.0), DSEG14 and Nixie One (SIL Open Font Licence), plus Archivo, Syncopate, Michroma and Share Tech Mono.
-- Key lettering, the wordmark and panel titles ask for Bank Gothic, Data 70 and Horizon. These are not open fonts, so they are not in this repository: the page uses them if they are installed on the computer (or placed in `fonts/private/`), and otherwise falls back to Archivo and Syncopate.
+- `fonts/` holds the open-licence typefaces with their licence files: LCD Dot Matrix HD44780U (CC BY-SA 3.0) for the lit readout, plus Archivo, Syncopate, Michroma and Share Tech Mono.
+- All lettering on the metal asks for Bank Gothic. It is a commercial font, so it is not in this repository: the page uses it if it is installed on the computer (or placed in `fonts/private/`), and otherwise falls back to Archivo.
 - `sw.js` keeps a copy of the page for offline use. Change its cache name when the list of saved files changes.
