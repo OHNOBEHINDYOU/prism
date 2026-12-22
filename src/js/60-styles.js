@@ -685,7 +685,7 @@ function tick(t){
     g.fillText('NO SOUND REACHING THE MICROPHONE',W/2,H*0.5);
   }
   if(auto && !locked && live && autoDue(t)) autoNext();
-  if(frameNo%20===0){ const bt=live&&bpm&&t-lastBeat<3500?bpm+' BPM':''; if($('bpm').textContent!==bt) $('bpm').textContent=bt; }
+  if(frameNo%20===0){ const bt=live&&bpm&&t-lastBeat<3500?bpm+' BPM':'', el=$('bpm'); if(el.textContent!==bt){ el.textContent=''; if(bt){ const n=document.createElement('b'); n.textContent=String(bpm); el.appendChild(n); el.appendChild(document.createTextNode(' BPM')); } } }
 }
 function frame(t){ tick(t); requestAnimationFrame(frame); }
 ['click','input','change','keydown','pointerup','visibilitychange'].forEach(ev=>document.addEventListener(ev,()=>wake(),true));
