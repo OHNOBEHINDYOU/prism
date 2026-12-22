@@ -1145,18 +1145,19 @@ function mRadial(t){
 function mRibbons(t){
   fade(0.2);
   g.globalCompositeOperation='lighter';
-  const N=220, LAY=[0,1,2,1,0], lv=live?[bass,mid,treb]:[0.6,0.6,0.6], hit=[kick,snare,hat], on=live?act:1;
+  const N=150, LAY=[0,1,2,1,0], lv=live?[bass,mid,treb]:[0.6,0.6,0.6], hit=[kick,snare,hat], on=live?act:1;
   for(let L=0;L<5;L++){
     /* outer ribbons follow the bass, the next pair the voices and melody, the centre one the highs */
     const bi=LAY[L], w=bandsLive?waveB[bi]:wave, span=bandsLive?[1400,800,360][bi]:wave.length, step=span/N;
     const amp=bandsLive?H*(0.09+0.05*(2-Math.abs(L-2)))*(0.25+0.75*lv[bi]+0.3*hit[bi])/Math.max(pkB[bi],0.012)*on*Math.min(2,userGain):H*(0.14+L*0.07)*gain;
     const y0=H*(0.5+(L-2)*0.11)+Math.sin(t*0.0006+L*1.3)*H*0.02, flip=L>2?-1:1, lim=H*0.2;
-    g.beginPath();
     for(let i=0;i<=N;i++){
-      const v=(w[Math.min(w.length-1,Math.floor(i*step))]-128)/128, env=Math.sin(i/N*Math.PI);
-      let d=v*amp*env*flip; if(d>lim) d=lim; else if(d<-lim) d=-lim;
-      const x=i/N*W, y=y0+d; i?g.lineTo(x,y):g.moveTo(x,y);
+      /* each point is the average of the stretch of sound it stands for, so the ribbon flows instead of jittering */
+      const a=Math.floor(i*step), e=Math.min(w.length,Math.max(a+1,Math.floor((i+1)*step)+2)); let v=0, q=0;
+      for(let k=a;k<e;k++){ v+=w[k]; q++; }
+      SX[i]=i/N*W; SY[i]=y0+knee((q?v/q-128:0)/128*amp*Math.sin(i/N*Math.PI)*flip,lim);
     }
+    g.beginPath(); smoothLine(N+1); g.lineJoin='round'; g.lineCap='round';
     g.strokeStyle=col(bi*0.3+L*0.04,0.9); g.lineWidth=(bi===0?3.4:bi===1?2.4:1.6)*U; g.stroke();
   }
   g.globalCompositeOperation='source-over';
@@ -1246,10 +1247,6 @@ function mTerrain(t){
   fade(1);
   const n=48, MAX=36, m=Math.min(W,H);
   if(++rowTick%2===0||kickOn){ const r=Float32Array.from(bands(n)); for(let i=0;i<n;i++) r[i]=lift(r[i],i/n); rows.unshift(r); if(rows.length>MAX) rows.pop(); }
-  /* a sun on the horizon that swells with the bass and flares on the kick */
-  { const sr=m*(0.09+0.05*bass+0.07*kick), sy=H*0.22;
-    g.beginPath(); g.arc(W/2,sy,sr*1.5,0,TAU); g.fillStyle=col(0.05,0.12+0.3*kick); g.fill();
-    g.beginPath(); g.arc(W/2,sy,sr,0,TAU); g.fillStyle=col(0.05,0.9); g.fill(); }
   g.lineJoin='round';
   for(let j=rows.length-1;j>=0;j--){
     const row=rows[j], p=1-j/MAX, y=H*0.26+p*H*0.66, w=W*(0.42+0.58*p), x0=(W-w)/2, amp=H*(0.03+0.3*p);
@@ -1275,17 +1272,11 @@ function mOrbs(t){
     g.fillStyle=WIRE?col(i/8,0.9):gr; g.beginPath(); g.arc(x,y,r,0,TAU); g.fill();
   }
   g.globalCompositeOperation='source-over';
-  const R=m*(0.09+bass*0.07+kick*0.06);
-  g.beginPath();
-  for(let k=0;k<=120;k++){
-    const a=k/120*TAU; let r=R;
-    for(let h=0;h<6;h++) r+=R*0.3*b[h+1]*Math.sin(a*(h+2)+t*0.001*(h%2?1:-1));
-    const x=W/2+Math.cos(a)*r, y=H/2+Math.sin(a)*r; k?g.lineTo(x,y):g.moveTo(x,y);
-  }
-  g.closePath(); g.strokeStyle=col(level,0.95); g.lineWidth=(2.5+4*kick)*U; g.stroke();
 }
 /* ---------- shared helpers for the newer display modes ---------- */
 const SX=new Float32Array(1100), SY=new Float32Array(1100);
+/* a soft ceiling: values pass untouched up to 70% of the limit, then ease towards it, so a loud passage rounds off instead of being cut flat */
+function knee(d,lim){ const sg=d<0?-1:1, a=d*sg, k=lim*0.7; return a<=k?d:sg*(k+(lim-k)*Math.tanh((a-k)/(lim-k))); }
 function smoothLine(n){
   g.moveTo(SX[0],SY[0]);
   for(let i=1;i<n-1;i++) g.quadraticCurveTo(SX[i],SY[i],(SX[i]+SX[i+1])/2,(SY[i]+SY[i+1])/2);
@@ -1299,7 +1290,7 @@ function mScope(){
   fade(0.34);
   const trace=(w,n,cy,amp,lim,c,lw)=>{
     let st=0; for(let i=1;i<w.length-n;i++){ if(w[i-1]<128&&w[i]>=128){ st=i; break; } }
-    const y=v=>{ const d=(v-128)/128*amp; return cy-(d>lim?lim:d<-lim?-lim:d); };
+    const y=v=>cy-knee((v-128)/128*amp,lim);
     g.beginPath();
     if(smoothTrace){
       /* average neighbouring samples and join them with curves for a soft, flowing line */
@@ -1307,7 +1298,10 @@ function mScope(){
       for(let i=0;i<P;i++){ const a=Math.floor(i*sp); let v=0, q=0; for(let k=a;k<a+sp+4&&k<n;k++){ v+=w[st+k]; q++; } SX[i]=i/(P-1)*W; SY[i]=y(v/q); }
       smoothLine(P);
     }else{
-      for(let i=0;i<n;i++){ const x=i/(n-1)*W; i?g.lineTo(x,y(w[st+i])):g.moveTo(x,y(w[st+i])); }
+      /* every detail of the wave is kept, but the points are joined with curves so fast movement has no corners */
+      const P=Math.max(2,Math.min(n,520,Math.round(W/2))), sp=n/P;
+      for(let i=0;i<P;i++){ const a=Math.floor(i*sp), e=Math.max(a+1,Math.floor((i+1)*sp)); let v=0, q=0; for(let k=a;k<e&&k<n;k++){ v+=w[st+k]; q++; } SX[i]=i/(P-1)*W; SY[i]=y(q?v/q:128); }
+      smoothLine(P);
     }
     g.lineJoin='round'; g.lineCap='round'; g.shadowColor=col(c,1); g.shadowBlur=noGlow?0:14*U;
     g.strokeStyle=col(c,1); g.lineWidth=lw*U; g.stroke(); g.shadowBlur=0; g.lineCap='butt';
@@ -1316,7 +1310,7 @@ function mScope(){
     /* the sound split into its layers: highs on top, voices and melody in the middle, bass underneath */
     const lv=live?[bass,mid,treb]:[0.6,0.6,0.6], on=live?act:1, N=[1024,640,300];
     const ht=[kick,snare,hat];
-    for(let b=2;b>=0;b--) trace(waveB[b],N[b],H*(0.78-b*0.28),H*0.2*(0.2+0.8*lv[b]+0.5*ht[b])/Math.max(pkB[b],0.012)*on*Math.min(2,userGain),H*0.14,b*0.33,(b?2:2.6)*(1+1.2*ht[b]));
+    for(let b=2;b>=0;b--) trace(waveB[b],N[b],H*(0.78-b*0.28),H*0.115*(0.2+0.8*lv[b]+0.5*ht[b])/Math.max(pkB[b],0.012)*on*Math.min(2,userGain),H*0.17,b*0.33,(b?2:2.6)*(1+1.2*ht[b]));
   }else trace(wave,wave.length>>1,H/2,H*0.42*gain,H*0.48,0,2.2);
 }
 function mXY(){
@@ -1362,7 +1356,7 @@ function mBlob(t){
     const sc=[1,0.74,0.5][L], ph=t*0.0006*(L+1)+[KA,SA,HA][L]*0.8, boost=0.35+0.65*lv[L]+0.55*hit[L];
     for(let i=0;i<n;i++){
       const u=i/(n-1), d=Math.abs(u-0.5)*2, v=b[L*8+Math.min(7,Math.floor(d*8))];
-      let y=(0.012+(0.25+0.75*v)*boost*(1-d*d)*0.5*sc*(0.72+0.28*Math.sin(u*9+ph)))*H; if(y>H*0.47) y=H*0.47;
+      let y=(0.012+(0.25+0.75*v)*boost*(1-d*d)*0.5*sc*(0.72+0.28*Math.sin(u*9+ph)))*H; y=knee(y,H*0.47);
       SX[i]=u*W; SY[i]=y;
     }
     g.beginPath(); g.moveTo(SX[0],cy-SY[0]);
@@ -1378,9 +1372,10 @@ function mArea(){
   fade(0.42);
   const nb=24, b=bands(nb), pts=20;
   const layer=(lo,hi,sc,base,dir,c,a,hit)=>{
-    g.beginPath(); g.moveTo(0,base);
-    for(let i=0;i<pts;i++){ const f=lo+(hi-lo)*i/(pts-1), k=Math.floor(f), v=b[k]+(b[Math.min(nb-1,k+1)]-b[k])*(f-k); g.lineTo(i/(pts-1)*W,base-dir*H*Math.min(0.62,0.04+v*sc*(1+0.6*hit))); }
-    g.lineTo(W,base); g.closePath();
+    for(let i=0;i<pts;i++){ const f=lo+(hi-lo)*i/(pts-1), k=Math.floor(f), v=b[k]+(b[Math.min(nb-1,k+1)]-b[k])*(f-k); SX[i]=i/(pts-1)*W; SY[i]=base-dir*H*knee(0.04+v*sc*(1+0.6*hit),0.62); }
+    g.beginPath(); g.moveTo(0,base); g.lineTo(SX[0],SY[0]);
+    for(let i=1;i<pts-1;i++) g.quadraticCurveTo(SX[i],SY[i],(SX[i]+SX[i+1])/2,(SY[i]+SY[i+1])/2);
+    g.lineTo(SX[pts-1],SY[pts-1]); g.lineTo(W,base); g.closePath();
     g.fillStyle=col(c,Math.min(0.95,a+0.4*hit)); g.fill(); g.strokeStyle=hit>0.7?'rgba(255,255,255,.95)':col(c,1); g.lineWidth=(1.5+2.5*hit)*U; g.lineJoin='round'; g.stroke();
   };
   layer(0,7,0.44,H,1,0.55,0.4,kick); layer(16,23,0.24,0,-1,0.92,0.5,hat); layer(8,15,0.34,H,1,0.2,0.62,snare);
@@ -1444,7 +1439,7 @@ function mContours(t){
       const a=i/n*TAU; let r=r0;
       for(let h=0;h<5;h++) r+=r0*wob*b[h+1]*Math.sin((a+rot)*(h+3)+t*0.0007*(h%2?1:-1)+k*0.25);
       if(z>0.6) r+=r0*0.07*(treb*0.5+hat)*Math.sin(a*28+k+HA*6);
-      if(r>rmax) r=rmax;
+      r=knee(r,rmax);
       const x=W/2+Math.cos(a)*r, y=H/2+Math.sin(a)*r; i?g.lineTo(x,y):g.moveTo(x,y);
     }
     g.closePath(); g.lineWidth=(1.6+(z<0.4?3.5*kick:0))*U; g.strokeStyle=z<0.4&&kick>0.7?'rgba(255,255,255,.95)':col(0.1+z*0.5,0.95); g.stroke();

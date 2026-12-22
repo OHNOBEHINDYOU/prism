@@ -1,7 +1,7 @@
 /* Prism offline support.
    Online: always fetch the newest copy, and keep it for later.
    Offline, or if the network stalls: use the copy saved on this device. */
-const CACHE = 'prism-v8';
+const CACHE = 'prism-v9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/michroma.woff2', 'fonts/share-tech-mono.woff2', 'fonts/archivo.woff2', 'fonts/syncopate-700.woff2', 'fonts/doto-900.woff2'];
 
 self.addEventListener('install', e => {
