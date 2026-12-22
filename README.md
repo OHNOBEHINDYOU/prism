@@ -49,6 +49,5 @@ They open the page with `#test` on the address, which is the only time the page 
 
 ## Notes
 
-- `fonts/` holds the open-licence typefaces with their licence files: LCD Dot Matrix HD44780U (CC BY-SA 3.0) for the lit readout, plus Archivo, Syncopate, Michroma and Share Tech Mono.
-- All lettering on the metal asks for Bank Gothic. It is a commercial font, so it is not in this repository: the page uses it if it is installed on the computer (or placed in `fonts/private/`), and otherwise falls back to Archivo.
+- `fonts/` holds the typefaces with their licence files, all open-licence and all shipped with the page: Michroma for lettering on the metal, LCD Dot Matrix HD44780U (CC BY-SA 3.0) for the lit readout, and Share Tech Mono for text drawn inside the picture.
 - `sw.js` keeps a copy of the page for offline use. Change its cache name when the list of saved files changes.
